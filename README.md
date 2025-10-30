@@ -10,8 +10,6 @@ Welcome to Chatbox, your go-to platform for effortless and engaging conversation
 
 </p>
 
-- <a href="https://chat-box-samarthkadam.vercel.app/" target="_blank">Demo</a>
-
 - [About Project](#about)
 
 - [Features and Interfaces](#features)
@@ -39,9 +37,6 @@ Welcome to Chatbox, your go-to platform for effortless and engaging conversation
 ## Features and Interfaces
 
 1. Home Page <a id="home"> </a>
-
-   - [Landing Page](https://chat-box-samarthkadam.vercel.app/) which lists all the features of the app
-     <br/><br/>
 
    <img width="1835" alt="HomePage" src="./backend/public/screenshots/Home.png">
    <br/><br/>
@@ -144,7 +139,7 @@ The illustration above showcases a conversation between two separate tabs opened
 
 1. Clone the project:
 
-   - Firstly, clone the project using the command: https://github.com/SamarthKadam/ChatBox
+   - Firstly, clone the project using the command: https://github.com/thirupathi-reddy80/Chatbox-AI
 
 2. Install Packages:
 
@@ -193,21 +188,3 @@ If you want to eliminate the backend setup then head to .env file in frontend. R
 ```
 REACT_APP_API_URL=https://chatbox-api-bj21.onrender.com
 REACT_APP_SOCKET_URL=https://chatbox-api-bj21.onrender.com
-```
-
-
-
-<a id="links"> </a>
-
-## Useful Links
-
-- [Project Demo](https://chat-box-samarthkadam.vercel.app/)
-
-<a id="contact"> </a>
-
-## Need help?
-
-Feel free to contact me on [Twitter](https://twitter.com/Samarth69908166) or [LinkedIn](https://www.linkedin.com/in/samarth-kadam-119a25209/), know more about me at [samarthkadam.vercel.app](https://samarthkadam.vercel.app/)
-
-
-[![Twitter](https://img.shields.io/badge/Twitter-follow-blue.svg?logo=twitter&logoColor=white)](https://twitter.com/Samarth69908166)

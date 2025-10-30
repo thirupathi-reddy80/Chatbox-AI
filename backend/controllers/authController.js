@@ -14,27 +14,76 @@ const signToken=(id)=>{
     return token;
 }
 
-exports.signup=catchAsync(async(req,res,next)=>{
+exports.signup = async (req, res, next) => {
+    try {
+        console.log('📥 Signup request body:', req.body);
 
-    const user=await User.create({
-        name:req.body.name,
-        email:req.body.email,
-        password:req.body.password,
-        confirmEmail:req.body.confirmEmail,
-        pic:req.body.pic
-    })
-    const token=signToken(user._id);
-    res.cookie('jwt',token,{
-        httpOnly:false,
-        expire:new Date(Date.now()+process.env.JWT_COOKIE_EXPIRES*24*60*60*1000)
-    })
-    res.status(201).json({
-        status:'success',
-        token,
-        data:user
-    })
-})
+        // Check required fields
+        if (!req.body.name || !req.body.email || !req.body.password) {
+            return res.status(400).json({
+                status: 'fail',
+                message: 'Please provide name, email and password'
+            });
+        }
 
+        const user = await User.create({
+            name: req.body.name,
+            email: req.body.email,
+            password: req.body.password,
+            pic: req.body.pic
+        });
+
+        console.log('✅ User created:', user._id);
+
+        const token = signToken(user._id);
+
+        res.cookie('jwt', token, {
+            httpOnly: false,
+            expires: new Date(Date.now() + process.env.JWT_COOKIE_EXPIRES * 24 * 60 * 60 * 1000)
+        });
+
+        console.log('📤 Sending success response with token');
+
+        return res.status(201).json({
+            status: 'success',
+            token,
+            data: {
+                user: {
+                    _id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    pic: user.pic
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error('❌ Signup error:', error);
+
+        // Handle duplicate email
+        if (error.code === 11000) {
+            return res.status(400).json({
+                status: 'fail',
+                message: 'The email is in use please use different email'
+            });
+        }
+
+        // Handle validation errors
+        if (error.name === 'ValidationError') {
+            const message = Object.values(error.errors).map(val => val.message).join(', ');
+            return res.status(400).json({
+                status: 'fail',
+                message: message
+            });
+        }
+
+        // Generic error
+        return res.status(500).json({
+            status: 'error',
+            message: error.message || 'Something went wrong during signup'
+        });
+    }
+};
 exports.login=catchAsync(async (req,res,next)=>{
 
     const {email,password}=req.body;

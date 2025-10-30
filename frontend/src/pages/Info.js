@@ -32,10 +32,10 @@ export default function Info() {
             </div>
             <div className='text-[#9AA3A6] font-Poppins'>
              <div className='max-[1024px]:text-sm'>
-              P: +91 9483933877
+              P: +91 6300843775
               </div> 
               <div className='max-[1024px]:text-sm'>
-              E: samarthskadam14@gmail.com
+              E: thirupathireddy12@gmail.com
               </div>
             </div>
           </div>

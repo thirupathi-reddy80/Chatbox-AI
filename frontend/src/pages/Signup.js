@@ -2,96 +2,115 @@ import React from 'react'
 import Main from '../components/SignupComponents/Main'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { redirect } from 'react-router-dom'
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 
 export default function Signup() {
   return (
     <GoogleOAuthProvider clientId="438058612514-mr6pvrfg97crajaid4grj88l95vo8u82.apps.googleusercontent.com">
-          <ToastContainer
-position="top-center"
-autoClose={5000}
-hideProgressBar={false}
-newestOnTop={false}
-closeOnClick
-rtl={false}
-pauseOnFocusLoss
-draggable
-pauseOnHover
-theme="colored"
-/>
-    <Main></Main>
-  </GoogleOAuthProvider>
+      <Main></Main>
+    </GoogleOAuthProvider>
   )
 }
 
-const notify = (message) => {
 
-  return toast.error(message, {
-    position: "top-center",
-    autoClose: 5000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: true,
-    draggable: true,
-    progress: undefined,
-    theme: "colored",
-    });
-};
+export async function action({ request }) {
+  console.log('🔍 Action called!');
+  console.log('🌐 API URL:', process.env.REACT_APP_API_URL);
 
+  const data = await request.formData();
+  
+  const name = data.get('name');
+  const email = data.get('email');
+  const password = data.get('password');
+  const isGoogleSignIn = data.get('isGoogle');
+  const pic = data.get('pic');
 
-export async function action({request})
-{
-  const data=await request.formData();
-  const authData={
-    name:data.get('name'),
-    email:data.get('email'),
-    password:data.get('password'),
+  console.log('📤 Form Data:', { name, email, password: '***', isGoogleSignIn, pic: pic ? 'yes' : 'no' });
+
+  // Google Sign In
+  if (isGoogleSignIn) {
+    console.log('🔍 Google Sign In - Checking if user exists...');
+
+    try {
+      const gresponse = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/users/ispresent`, {
+        method: 'POST',
+        headers: {
+          'Content-type': 'application/json'
+        },
+        body: JSON.stringify({ name, email, password, pic })
+      });
+
+      console.log('📥 Google check status:', gresponse.status);
+      
+      if (gresponse.ok) {
+        const gresponseData = await gresponse.json();
+        console.log('📥 Google check data:', gresponseData);
+
+        if (gresponseData.status === 'success' && gresponseData.token) {
+          localStorage.setItem('jwt', gresponseData.token);
+          console.log('✅ Google user logged in! Redirecting...');
+          toast.success('Welcome back!');
+          return redirect('/home/message');
+        }
+      } else {
+        console.log('User not found, will create new account');
+      }
+    } catch (error) {
+      console.error('❌ Google check error:', error);
+    }
   }
 
-  const isGoogleSignIn=data.get('isGoogle');
-  if(isGoogleSignIn)
-  {
-    const tData={...authData,pic:data.get('pic')}
-    const gresponse=await fetch(`${process.env.REACT_APP_API_URL}/api/v1/users/ispresent`,{
-      method:request.method,
-      headers:{
-        'Content-type':'application/json'
-      },
-      body:JSON.stringify(tData)
-    });
+  // Regular Signup or Google signup if user doesn't exist
+  console.log('📤 Creating new account...');
 
-    const gresponseData=await gresponse.json();
-    if(gresponseData.status==='success')
-    {
-      localStorage.setItem('jwt',gresponseData.token);
-      return redirect('/home/message');
+  try {
+    const signupData = {
+      name,
+      email,
+      password
+    };
+
+    if (pic) {
+      signupData.pic = pic;
     }
 
+    console.log('📤 Sending to signup API:', signupData);
+
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/users/signup`, {
+      method: 'POST',
+      headers: {
+        'Content-type': 'application/json'
+      },
+      body: JSON.stringify(signupData)
+    });
+
+    console.log('📥 Signup response status:', response.status);
+
+    const responseData = await response.json();
+    console.log('📥 Signup response data:', responseData);
+
+    if (!response.ok) {
+      console.error('❌ Signup failed:', responseData);
+      toast.error(responseData.message || 'Signup failed. Please try again.');
+      return { error: responseData.message };
+    }
+
+    if (responseData.status === 'success' && responseData.token) {
+      localStorage.setItem('jwt', responseData.token);
+      console.log('✅ Signup successful! Token saved. Redirecting...');
+      toast.success('Account created successfully!');
+      return redirect('/home/message');
+    } else {
+      console.error('❌ No token in response');
+      toast.error('Signup failed - please try again');
+      return { error: 'No token received' };
+    }
+
+  } catch (error) {
+    console.error('❌ Signup error:', error);
+    toast.error('Network error. Please check if backend is running.');
+    return { error: error.message };
   }
-
-  let information=authData;
-  if(isGoogleSignIn)
-  {
-    information={...authData,pic:data.get('pic')}
-  }
-
-  const response=await fetch(`${process.env.REACT_APP_API_URL}/api/v1/users/signup`,{
-    method:request.method,
-    headers:{
-      'Content-type':'application/json'
-    },
-    body:JSON.stringify(information)
-  });
-
-  const responseData=await response.json();
-
-  if(responseData.status==='fail')
-  {
-    notify('Something went wrong')
-    return null;
-  }
-  localStorage.setItem('jwt',responseData.token);
-  return redirect('/home/message');
 }
